@@ -1,5 +1,7 @@
+import "./styles/ShopIntelRedesign.css";
 import { useEffect, useState } from "react";
 import "./App.css";
+import "./GlassTheme.css";
 
 import { getDashboardStats } from "./services/dashboardService";
 import Products from "./pages/Products";
@@ -10,36 +12,74 @@ import RFMAnalysis from "./pages/RFMAnalysis";
 import ProductAssociations from "./pages/ProductAssociations";
 
 import Orders from "./pages/Orders";
+import MarketplaceOrders from "./pages/MarketplaceOrders";
 import Customers from "./pages/Customers";
 import Suppliers from "./pages/Suppliers";
+import CartPage from "./pages/CartPage";
 
 import { useAuth } from "./context/AuthContext";
+import RoleDashboard from "./jsx/components/dashboard/RoleDashboard";
 
 function App() {
   const { user } = useAuth();
 
   const [activePage, setActivePage] = useState("Dashboard");
 
-  const navigation = [
-    "Dashboard",
-    "Market Insights",
-    "Products",
-    "Suppliers",
-    "Customers",
-    "Orders",
-    "RFM Analysis",
-    "Product Associations",
-  ];
+  const [cart, setCart] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("shopintel_cart") || "[]");
+    } catch {
+      return [];
+    }
+  });
 
-  // Admin navigation
-  if (user?.role === "admin") {
-    navigation.push("Admin Approvals");
-  }
+  useEffect(() => {
+    localStorage.setItem("shopintel_cart", JSON.stringify(cart));
+  }, [cart]);
 
-  // Supplier navigation
-  if (user?.role === "supplier") {
-    navigation.push("Supplier Portal");
-  }
+  // Role-based sidebar navigation
+  const roleNavigation = {
+    customer: [
+      "Dashboard",
+      "Market Insights",
+      "Products",
+      "Cart",
+      "Orders",
+    ],
+
+    supplier: [
+      "Dashboard",
+      "Products",
+      "Cart",
+      "Orders",
+      "Supplier Portal",
+    ],
+
+    supermarket: [
+      "Dashboard",
+      "Products",
+      "Cart",
+      "Suppliers",
+      "Customers",
+      "Orders",
+      "RFM Analysis",
+    ],
+
+    admin: [
+      "Dashboard",
+      "Market Insights",
+      "Products",
+      "Suppliers",
+      "Customers",
+      "Orders",
+      "RFM Analysis",
+      "Product Associations",
+      "Admin Approvals",
+    ],
+  };
+
+  const navigation =
+    roleNavigation[user?.role] || ["Dashboard"];
 
   const [stats, setStats] = useState({
     products: 0,
@@ -77,121 +117,35 @@ function App() {
     switch (activePage) {
       case "Dashboard":
         return (
-          <>
-            <section className="dashboard-heading">
-              <div>
-                <p className="eyebrow">
-                  YOUR BUSINESS, BETTER INFORMED
-                </p>
-
-                <h1>
-                  Market
-                  <br />
-                  Intelligence.
-                </h1>
-
-                <p className="heading-description">
-                  Discover opportunities. Understand demand. Build
-                  smarter businesses.
-                </p>
-              </div>
-
-              <div className="heading-badge">
-                <span>TN</span>
-
-                <strong>
-                  TAMIL NADU
-                  <br />
-                  MARKET DATA
-                </strong>
-              </div>
-            </section>
-
-            {/* Dashboard Statistics */}
-            <section className="stats-grid">
-              <div className="stat-card">
-                <p>MARKET OPPORTUNITIES</p>
-
-                <h2>
-                  {loading ? "..." : stats.opportunities}
-                </h2>
-
-                <span>Business opportunities</span>
-              </div>
-
-              <div className="stat-card blue-card">
-                <p>PRODUCTS TRACKED</p>
-
-                <h2>
-                  {loading ? "..." : stats.products}
-                </h2>
-
-                <span>Product intelligence</span>
-              </div>
-
-              <div className="stat-card lime-card">
-                <p>TOTAL CUSTOMERS</p>
-
-                <h2>
-                  {loading ? "..." : stats.customers}
-                </h2>
-
-                <span>Registered customers</span>
-              </div>
-
-              <div className="stat-card">
-                <p>TOTAL SUPPLIERS</p>
-
-                <h2>
-                  {loading ? "..." : stats.suppliers}
-                </h2>
-
-                <span>Marketplace suppliers</span>
-              </div>
-            </section>
-
-            {error && (
-              <div className="error-message">
-                {error}
-              </div>
-            )}
-
-            <section className="welcome-panel">
-              <div>
-                <p className="eyebrow">START EXPLORING</p>
-
-                <h2>
-                  Find your next
-                  <br />
-                  business opportunity.
-                </h2>
-
-                <p>
-                  Choose a location and budget to discover business
-                  ideas backed by market data.
-                </p>
-              </div>
-
-              <button
-                className="primary-button"
-                onClick={() => setActivePage("Market Insights")}
-              >
-                Explore Opportunities ↗
-              </button>
-            </section>
-
-            <footer className="dashboard-footer">
-              <span>SHOPINTEL © 2026</span>
-              <span>LOCAL DATA. SMARTER DECISIONS.</span>
-            </footer>
-          </>
+          <RoleDashboard
+            user={user}
+            stats={stats}
+            loading={loading}
+            error={error}
+            setActivePage={setActivePage}
+          />
         );
 
       case "Market Insights":
         return <MarketInsight />;
 
       case "Products":
-        return <Products />;
+        return (
+          <Products
+            cart={cart}
+            setCart={setCart}
+            user={user}
+          />
+        );
+
+      case "Cart":
+        return (
+          <CartPage
+            cart={cart}
+            setCart={setCart}
+            setActivePage={setActivePage}
+          />
+        );
 
       case "Suppliers":
         return <Suppliers />;
@@ -200,7 +154,9 @@ function App() {
         return <Customers />;
 
       case "Orders":
-        return <Orders />;
+        return user?.role === "admin"
+          ? <Orders />
+          : <MarketplaceOrders user={user} />;
 
       case "RFM Analysis":
         return <RFMAnalysis />;
