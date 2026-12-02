@@ -14,6 +14,12 @@ const productSchema = new mongoose.Schema(
       trim: true,
     },
 
+    imageUrl: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     category: {
       type: String,
       required: true,

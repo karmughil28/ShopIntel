@@ -1,0 +1,146 @@
+import { useEffect, useState } from "react";
+import api from "../services/api";
+import "./MarketplaceOrders.css";
+
+function MarketplaceOrders({ user }) {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const endpoint =
+          user?.role === "supplier"
+            ? "/marketplace/orders/supplier"
+            : "/marketplace/orders/my";
+
+        const response = await api.get(endpoint);
+        setOrders(response.data.orders || []);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            "Unable to load your orders."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchOrders();
+  }, [user?.role]);
+
+  const currency = (amount) =>
+    new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2,
+    }).format(Number(amount || 0));
+
+  const dateFormat = (date) =>
+    date
+      ? new Date(date).toLocaleString("en-IN")
+      : "-";
+
+  return (
+    <div className="market-orders-page">
+      <div className="market-orders-heading">
+        <div>
+          <p className="market-orders-eyebrow">
+            SHOPINTEL / MARKETPLACE
+          </p>
+          <h1>{user?.role === "supplier" ? "Received Orders" : "My Orders"}</h1>
+          <p>
+            Track your marketplace orders and order status.
+          </p>
+        </div>
+
+        <strong>{orders.length} ORDERS</strong>
+      </div>
+
+      {loading && (
+        <div className="market-orders-empty">
+          Loading orders...
+        </div>
+      )}
+
+      {error && (
+        <div className="market-orders-error">
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && orders.length === 0 && (
+        <div className="market-orders-empty">
+          <h2>No orders yet</h2>
+          <p>Your marketplace orders will appear here.</p>
+        </div>
+      )}
+
+      {!loading && !error && orders.length > 0 && (
+        <div className="market-orders-list">
+          {orders.map((order) => {
+            const items = order.items || [];
+
+            const total =
+              user?.role === "supplier"
+                ? order.supplierTotal
+                : order.totalAmount;
+
+            return (
+              <article
+                className="market-order-card"
+                key={order._id}
+              >
+                <div className="market-order-top">
+                  <div>
+                    <span className="market-order-id">
+                      ORDER #{order._id.slice(-6).toUpperCase()}
+                    </span>
+                    <p>{dateFormat(order.createdAt)}</p>
+                  </div>
+
+                  <span
+                    className={`market-order-status status-${order.status}`}
+                  >
+                    {order.status || "pending"}
+                  </span>
+                </div>
+
+                <div className="market-order-items">
+                  {items.map((item, index) => (
+                    <div
+                      className="market-order-item"
+                      key={`${item.product}-${index}`}
+                    >
+                      <div>
+                        <strong>{item.productName}</strong>
+                        <p>
+                          {item.quantity} × {currency(item.price)}
+                        </p>
+                      </div>
+
+                      <strong>{currency(item.subtotal)}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="market-order-bottom">
+                  <span>
+                    Payment: {order.paymentStatus || "pending"}
+                  </span>
+                  <strong>Total: {currency(total)}</strong>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default MarketplaceOrders;

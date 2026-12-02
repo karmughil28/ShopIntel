@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../services/api";
 import "./Products.css";
 
-function Products() {
+function Products({ cart, setCart, user }) {
   const [products, setProducts] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -114,6 +114,40 @@ function Products() {
   const outOfStockCount = products.filter(
     (product) => Number(product.quantity) <= 0
   ).length;
+
+  const handleAddToCart = (product) => {
+    setMessage("");
+    setError("");
+
+    const existingItem = cart.find(
+      (item) => item._id === product._id
+    );
+
+    if (existingItem) {
+      if (existingItem.cartQuantity >= Number(product.quantity)) {
+        setMessage("Maximum available stock already added.");
+        return;
+      }
+
+      setCart((previous) =>
+        previous.map((item) =>
+          item._id === product._id
+            ? {
+                ...item,
+                cartQuantity: item.cartQuantity + 1,
+              }
+            : item
+        )
+      );
+    } else {
+      setCart((previous) => [
+        ...previous,
+        { ...product, cartQuantity: 1 },
+      ]);
+    }
+
+    setMessage(product.name + " added to cart.");
+  };
 
   return (
     <div className="products-page">
@@ -250,71 +284,104 @@ function Products() {
             </p>
           </div>
         ) : (
-          <div className="products-table-wrapper">
-            <table className="products-table">
-              <thead>
-                <tr>
-                  <th>PRODUCT</th>
-                  <th>CATEGORY</th>
-                  <th>PRICE</th>
-                  <th>QUANTITY</th>
-                  <th>STOCK STATUS</th>
-                </tr>
-              </thead>
+          <div className="product-card-grid">
+            {sortedProducts.map((product) => {
+              const quantity = Number(product.quantity || 0);
+              const isInStock = quantity > 0;
 
-              <tbody>
-                {sortedProducts.map((product) => {
-                  const quantity = Number(
-                    product.quantity || 0
-                  );
+              const supplierId =
+                typeof product.supplier === "object"
+                  ? product.supplier?._id
+                  : product.supplier;
 
-                  const isInStock = quantity > 0;
+              const currentUserId = user?._id || user?.id;
 
-                  return (
-                    <tr key={product._id}>
-                      <td>
-                        <strong>{product.name}</strong>
+              const isOwnProduct =
+                user?.role === "supplier" &&
+                supplierId &&
+                String(supplierId) === String(currentUserId);
 
-                        {product.description && (
-                          <p className="product-description">
-                            {product.description}
-                          </p>
-                        )}
-                      </td>
+              const cartItem = cart.find(
+                (item) => item._id === product._id
+              );
 
-                      <td>{product.category}</td>
+              const cartQuantity = cartItem?.cartQuantity || 0;
+              const isStockLimitReached = cartQuantity >= quantity;
 
-                      <td>
-                        ₹
-                        {Number(product.price).toLocaleString(
-                          "en-IN",
-                          {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          }
-                        )}
-                      </td>
+              const fallbackImage =
+                "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80";
 
-                      <td>{quantity}</td>
+              return (
+                <article className="product-card" key={product._id}>
+                  <div className="product-card-image-wrap">
+                    <img
+                      className="product-card-image"
+                      src={product.imageUrl || fallbackImage}
+                      alt={product.name}
+                      loading="lazy"
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = fallbackImage;
+                      }}
+                    />
 
-                      <td>
-                        <span
-                          className={
-                            isInStock
-                              ? "stock-status in-stock"
-                              : "stock-status out-of-stock"
-                          }
-                        >
-                          {isInStock
-                            ? "In Stock"
-                            : "Out of Stock"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    <span
+                      className={
+                        isInStock
+                          ? "stock-status in-stock product-card-stock"
+                          : "stock-status out-of-stock product-card-stock"
+                      }
+                    >
+                      {isInStock ? "In Stock" : "Out of Stock"}
+                    </span>
+                  </div>
+
+                  <div className="product-card-content">
+                    <p className="product-card-category">
+                      {product.category}
+                    </p>
+
+                    <h3>{product.name}</h3>
+
+                    {product.description && (
+                      <p className="product-card-description">
+                        {product.description}
+                      </p>
+                    )}
+
+                    <div className="product-card-bottom">
+                      <div>
+                        <strong className="product-card-price">
+                          ₹{Number(product.price).toLocaleString("en-IN")}
+                        </strong>
+                        <small>{quantity} available</small>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="add-to-cart-btn"
+                        onClick={() => handleAddToCart(product)}
+                        disabled={
+                          !isInStock ||
+                          isOwnProduct ||
+                          isStockLimitReached
+                        }
+                      >
+                        {isOwnProduct
+                          ? "Your Product"
+                          : !isInStock
+                          ? "Out of Stock"
+                          : isStockLimitReached
+                          ? "Stock Limit"
+                          : cartQuantity > 0
+                          ? "Add More"
+                          : "Add to Cart"}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

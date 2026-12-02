@@ -17,6 +17,8 @@ import {
   authorize,
 } from "../middleware/authMiddleware.js";
 
+import { getSupplierDashboard } from "../controllers/supplierDashboardController.js";
+
 const router = express.Router();
 
 // Supplier: view own products
@@ -49,6 +51,14 @@ router.patch(
   protect,
   authorize("admin"),
   rejectProduct
+);
+
+// Supplier dashboard analytics
+router.get(
+  "/supplier/dashboard",
+  protect,
+  authorize("supplier"),
+  getSupplierDashboard
 );
 
 // Public: view active products

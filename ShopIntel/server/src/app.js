@@ -12,7 +12,9 @@ import marketInsightRoutes from "./routes/marketInsightRoutes.js";
 import customerAnalyticsRoutes from "./routes/customerAnalyticsRoutes.js";
 import productAssociationRoutes from "./routes/productAssociationRoutes.js";
 import demandTrendRoutes from "./routes/demandTrendRoutes.js";
+import salesAnalyticsRoutes from "./routes/salesAnalyticsRoutes.js";
 import businessManagementRoutes from "./routes/businessManagementRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 
 // Import middleware
 import notFoundMiddleware from "./middleware/notFoundMiddleware.js";
@@ -54,6 +56,7 @@ app.use("/api/dashboard", dashboardRoutes);
 
 // Product routes
 app.use("/api/products", productRoutes);
+app.use("/api/marketplace/orders", orderRoutes);
 
 // Admin routes
 app.use("/api/admin", adminRoutes);
@@ -72,6 +75,9 @@ app.use(
 
 // Demand Trends routes
 app.use("/api/demand-trends", demandTrendRoutes);
+
+// Marketplace sales analytics
+app.use("/api/sales-analytics", salesAnalyticsRoutes);
 
 // Orders, Customers, Suppliers management routes
 app.use("/api", businessManagementRoutes);

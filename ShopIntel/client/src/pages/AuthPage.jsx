@@ -1,11 +1,16 @@
 import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./AuthPage.css";
 
 function AuthPage() {
   const { login, register } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState(
+    location.pathname === "/register" ? "register" : "login"
+  );
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -33,6 +38,7 @@ function AuthPage() {
     try {
       if (mode === "login") {
         await login(form.email, form.password);
+        navigate("/app", { replace: true });
       } else {
         const user = await register(form);
 
@@ -41,6 +47,8 @@ function AuthPage() {
             "Account created. Your supplier/supermarket account is awaiting approval."
           );
         }
+
+        navigate("/app", { replace: true });
       }
     } catch (error) {
       setMessage(
@@ -53,11 +61,12 @@ function AuthPage() {
   };
 
   const switchMode = () => {
-    setMode((previousMode) =>
-      previousMode === "login" ? "register" : "login"
-    );
+    const nextMode = mode === "login" ? "register" : "login";
 
+    setMode(nextMode);
     setMessage("");
+
+    navigate(nextMode === "register" ? "/register" : "/login");
   };
 
   return (

@@ -47,6 +47,7 @@ export const createProduct = async (req, res, next) => {
     const {
       name,
       description = "",
+      imageUrl = "",
       category,
       price,
       quantity = 0,
@@ -87,6 +88,8 @@ export const createProduct = async (req, res, next) => {
       name: name.trim(),
       description:
         typeof description === "string" ? description.trim() : "",
+      imageUrl:
+        typeof imageUrl === "string" ? imageUrl.trim() : "",
       category: category.trim(),
       price: parsedPrice,
       quantity: parsedQuantity,
@@ -157,6 +160,7 @@ export const updateProduct = async (req, res, next) => {
     const allowedFields = [
       "name",
       "description",
+      "imageUrl",
       "category",
       "price",
       "quantity",
@@ -207,6 +211,17 @@ export const updateProduct = async (req, res, next) => {
         typeof updateData.description === "string"
           ? updateData.description.trim()
           : "";
+    }
+
+    if (updateData.imageUrl !== undefined) {
+      if (typeof updateData.imageUrl !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Image URL must be a string",
+        });
+      }
+
+      updateData.imageUrl = updateData.imageUrl.trim();
     }
 
     if (updateData.price !== undefined) {

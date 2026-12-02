@@ -1,0 +1,194 @@
+
+/* SHOPINTEL — GLASSMORPHISM DESIGN SYSTEM */
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.78);
+
+  --glass-navy: #172b4d;
+  --glass-blue: #4779c7;
+  --glass-lemon: #e8f27a;
+  --glass-peach: #f8e8e2;
+
+  --glass-text: #172b4d;
+  --glass-muted: #788397;
+
+  --glass-shadow:
+    0 12px 35px rgba(42, 62, 94, 0.09);
+
+  --glass-blur: blur(18px);
+}
+
+/* Main background */
+
+body {
+  margin: 0;
+  color: var(--glass-text);
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(248, 215, 204, 0.75),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 90% 20%,
+      rgba(203, 220, 249, 0.65),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #f8eee9,
+      #edf2fb 55%,
+      #f8f5e9
+    );
+
+  background-attachment: fixed;
+}
+
+/* Main application layout */
+
+.app-layout {
+  background: transparent !important;
+}
+
+/* Sidebar */
+
+.sidebar {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border-right: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 8px 0 35px rgba(42, 62, 94, 0.04);
+}
+
+.brand-mark {
+  background: var(--glass-navy) !important;
+  color: white !important;
+  border-radius: 14px !important;
+}
+
+.sidebar-label,
+.sidebar-bottom p {
+  color: var(--glass-muted) !important;
+}
+
+/* Navigation */
+
+.nav-item {
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  color: var(--glass-muted) !important;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.65) !important;
+  color: var(--glass-navy) !important;
+}
+
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: var(--glass-border) !important;
+  color: var(--glass-navy) !important;
+  box-shadow: 0 5px 18px rgba(42, 62, 94, 0.08);
+}
+
+/* Main content */
+
+.main-content {
+  background: transparent !important;
+}
+
+/* Topbar */
+
+.topbar {
+  background: rgba(255, 255, 255, 0.58) !important;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Profile */
+
+.profile-button {
+  background: var(--glass-navy) !important;
+  color: white !important;
+  border: 2px solid rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Common glass panels */
+
+.rfm-stat,
+.rfm-segment,
+.rfm-section,
+.welcome-panel,
+.product-card,
+.order-card,
+.customer-card,
+.supplier-card,
+.market-insight-card {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 20px !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Form controls */
+
+input,
+select,
+textarea {
+  border-radius: 12px;
+  border-color: rgba(126, 146, 180, 0.22);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--glass-blue);
+  box-shadow: 0 0 0 3px rgba(71, 121, 199, 0.12);
+}
+
+/* Buttons */
+
+button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+/* Tables */
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+thead {
+  background: rgba(232, 242, 122, 0.28);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .sidebar {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .topbar {
+    border-radius: 14px !important;
+  }
+}
+
